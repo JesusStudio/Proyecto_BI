@@ -1,7 +1,7 @@
 -- ===========================================================
 --  ACTIVIDAD 1 — Crear Data Warehouse (Modelo Copo de Nieve)
 -- ===========================================================
- -- ============================================================
+-- ============================================================
 -- ACTIVIDAD 1: CREAR DATA WAREHOUSE EN SQL SERVER
 -- Proyecto: Dashboard Ejecutivo - Gestión de Residuos Sólidos
 -- Esquema: Copo de Nieve (Snowflake)

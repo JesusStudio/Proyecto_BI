@@ -1,0 +1,205 @@
+# ============================================================
+# PREDICCIONES DE RECOLECCIÓN DE RESIDUOS - GOOGLE COLAB
+# ============================================================
+
+# PASO 1: Instalar librerías necesarias
+
+!pip install scikit-learn pandas matplotlib numpy -q
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from google.colab import files
+import io
+from datetime import timedelta
+import warnings
+warnings.filterwarnings('ignore')
+
+# ============================================================
+# PASO 2: SUBIR EL CSV (ejecuta esta celda y selecciona tu archivo)
+# ============================================================
+print("📂 Selecciona tu archivo fact_recoleccion.csv:")
+uploaded = files.upload()
+filename = list(uploaded.keys())[0]
+
+# Leer CSV con separador ";"
+df = pd.read_csv(io.BytesIO(uploaded[filename]), sep=';', header=None)
+
+# Asignar nombres de columnas según la estructura del CSV
+df.columns = [
+    'id', 'dia_del_anio', 'zona_id', 'zona_nombre', 'sector_tipo', 'distrito',
+    'fecha', 'anio', 'mes_num', 'mes_nombre', 'trimestre', 'dia_semana',
+    'es_feriado', 'vehiculo_placa', 'vehiculo_tipo', 'vehiculo_capacidad',
+    'vehiculo_estado', 'contenedor_id', 'contenedor_ubicacion', 'contenedor_tipo',
+    'contenedor_capacidad_L', 'tipo_residuo', 'unidad', 'categoria_residuo',
+    'es_especial', 'toneladas', 'tiempo_min', 'saturacion_pct',
+    'incidencias', 'eficiencia'
+]
+
+df['fecha'] = pd.to_datetime(df['fecha'])
+df = df.sort_values('fecha')
+
+print(f"✅ CSV cargado: {len(df)} registros | Rango: {df['fecha'].min().date()} → {df['fecha'].max().date()}")
+
+# ============================================================
+# FUNCIÓN DE PREDICCIÓN CON REGRESIÓN POLINOMIAL
+# ============================================================
+def predecir_serie(df, columna, dias_futuro=60):
+    serie = df.groupby('fecha')[columna].mean().reset_index()
+    serie = serie.sort_values('fecha')
+
+    X = np.array((serie['fecha'] - serie['fecha'].min()).dt.days).reshape(-1, 1)
+    y = serie[columna].values
+
+    poly = PolynomialFeatures(degree=2)
+    X_poly = poly.fit_transform(X)
+    model = LinearRegression()
+    model.fit(X_poly, y)
+
+    # Fechas futuras
+    ultimo_dia = X[-1][0]
+    X_future = np.arange(ultimo_dia + 1, ultimo_dia + dias_futuro + 1).reshape(-1, 1)
+    X_future_poly = poly.transform(X_future)
+    y_pred = model.predict(X_future_poly)
+
+    fechas_futuras = [serie['fecha'].max() + timedelta(days=i) for i in range(1, dias_futuro + 1)]
+
+    return serie, fechas_futuras, y_pred
+
+# ============================================================
+# CONFIGURACIÓN VISUAL
+# ============================================================
+COLOR_HIST   = '#2196F3'
+COLOR_PRED   = '#FF5722'
+COLOR_RELLENO= '#FF572233'
+COLOR_BG     = '#F8F9FA'
+COLOR_GRID   = '#E0E0E0'
+
+DIAS_FUTURO = 60  # días a predecir hacia adelante
+
+# ============================================================
+# PREDICCIÓN 1 - TONELADAS FUTURAS
+# ============================================================
+serie1, fechas1, pred1 = predecir_serie(df, 'toneladas', DIAS_FUTURO)
+
+fig1, ax1 = plt.subplots(figsize=(14, 6))
+fig1.patch.set_facecolor(COLOR_BG)
+ax1.set_facecolor(COLOR_BG)
+
+ax1.plot(serie1['fecha'], serie1['toneladas'], color=COLOR_HIST, linewidth=1.8,
+         alpha=0.85, label='Datos históricos', zorder=3)
+ax1.plot(fechas1, pred1, color=COLOR_PRED, linewidth=2.5, linestyle='--',
+         label='Predicción', zorder=4)
+ax1.fill_between(fechas1,
+                 pred1 * 0.88,
+                 pred1 * 1.12,
+                 color=COLOR_PRED, alpha=0.15, label='Intervalo ±12%')
+ax1.axvline(serie1['fecha'].max(), color='gray', linewidth=1, linestyle=':', alpha=0.7)
+ax1.text(serie1['fecha'].max(), ax1.get_ylim()[1] if ax1.get_ylim()[1] else pred1.max(),
+         ' Hoy', fontsize=8, color='gray', va='top')
+
+ax1.set_title('PREDICCIÓN 1 — Toneladas Futuras de Residuos', fontsize=15, fontweight='bold',
+              pad=15, color='#1A1A2E')
+ax1.set_xlabel('Fecha', fontsize=11, color='#333')
+ax1.set_ylabel('Toneladas promedio por día', fontsize=11, color='#333')
+ax1.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+ax1.xaxis.set_major_locator(mdates.MonthLocator())
+plt.xticks(rotation=30, ha='right')
+ax1.legend(loc='upper left', framealpha=0.9, fontsize=10)
+ax1.grid(True, color=COLOR_GRID, linewidth=0.8, alpha=0.7)
+ax1.spines[['top', 'right']].set_visible(False)
+
+plt.tight_layout()
+plt.savefig('prediccion_1_toneladas.png', dpi=150, bbox_inches='tight', facecolor=COLOR_BG)
+plt.show()
+print("✅ Predicción 1 guardada.")
+
+# ============================================================
+# PREDICCIÓN 2 - TIEMPO DE RECOLECCIÓN
+# ============================================================
+serie2, fechas2, pred2 = predecir_serie(df, 'tiempo_min', DIAS_FUTURO)
+
+fig2, ax2 = plt.subplots(figsize=(14, 6))
+fig2.patch.set_facecolor(COLOR_BG)
+ax2.set_facecolor(COLOR_BG)
+
+ax2.plot(serie2['fecha'], serie2['tiempo_min'], color=COLOR_HIST, linewidth=1.8,
+         alpha=0.85, label='Datos históricos', zorder=3)
+ax2.plot(fechas2, pred2, color='#9C27B0', linewidth=2.5, linestyle='--',
+         label='Predicción', zorder=4)
+ax2.fill_between(fechas2,
+                 pred2 * 0.88,
+                 pred2 * 1.12,
+                 color='#9C27B0', alpha=0.15, label='Intervalo ±12%')
+ax2.axvline(serie2['fecha'].max(), color='gray', linewidth=1, linestyle=':', alpha=0.7)
+
+ax2.set_title('PREDICCIÓN 2 — Tiempo de Recolección (minutos)', fontsize=15, fontweight='bold',
+              pad=15, color='#1A1A2E')
+ax2.set_xlabel('Fecha', fontsize=11, color='#333')
+ax2.set_ylabel('Tiempo promedio (min)', fontsize=11, color='#333')
+ax2.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+ax2.xaxis.set_major_locator(mdates.MonthLocator())
+plt.xticks(rotation=30, ha='right')
+ax2.legend(loc='upper left', framealpha=0.9, fontsize=10)
+ax2.grid(True, color=COLOR_GRID, linewidth=0.8, alpha=0.7)
+ax2.spines[['top', 'right']].set_visible(False)
+
+plt.tight_layout()
+plt.savefig('prediccion_2_tiempo.png', dpi=150, bbox_inches='tight', facecolor=COLOR_BG)
+plt.show()
+print("✅ Predicción 2 guardada.")
+
+# ============================================================
+# PREDICCIÓN 3 - SATURACIÓN DE CONTENEDORES
+# ============================================================
+serie3, fechas3, pred3 = predecir_serie(df, 'saturacion_pct', DIAS_FUTURO)
+
+# Clamp: saturación no puede superar 100%
+pred3 = np.clip(pred3, 0, 100)
+
+fig3, ax3 = plt.subplots(figsize=(14, 6))
+fig3.patch.set_facecolor(COLOR_BG)
+ax3.set_facecolor(COLOR_BG)
+
+ax3.plot(serie3['fecha'], serie3['saturacion_pct'], color=COLOR_HIST, linewidth=1.8,
+         alpha=0.85, label='Datos históricos', zorder=3)
+ax3.plot(fechas3, pred3, color='#4CAF50', linewidth=2.5, linestyle='--',
+         label='Predicción', zorder=4)
+ax3.fill_between(fechas3,
+                 np.clip(pred3 * 0.88, 0, 100),
+                 np.clip(pred3 * 1.12, 0, 100),
+                 color='#4CAF50', alpha=0.15, label='Intervalo ±12%')
+
+# Línea de alerta al 80%
+ax3.axhline(80, color='#FF9800', linewidth=1.5, linestyle='--', alpha=0.8, label='Alerta 80%')
+ax3.axhline(100, color='#F44336', linewidth=1.2, linestyle=':', alpha=0.6, label='Límite 100%')
+ax3.axvline(serie3['fecha'].max(), color='gray', linewidth=1, linestyle=':', alpha=0.7)
+
+ax3.set_title('PREDICCIÓN 3 — Saturación de Contenedores (%)', fontsize=15, fontweight='bold',
+              pad=15, color='#1A1A2E')
+ax3.set_xlabel('Fecha', fontsize=11, color='#333')
+ax3.set_ylabel('Saturación promedio (%)', fontsize=11, color='#333')
+ax3.set_ylim(0, 105)
+ax3.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
+ax3.xaxis.set_major_locator(mdates.MonthLocator())
+plt.xticks(rotation=30, ha='right')
+ax3.legend(loc='upper left', framealpha=0.9, fontsize=10)
+ax3.grid(True, color=COLOR_GRID, linewidth=0.8, alpha=0.7)
+ax3.spines[['top', 'right']].set_visible(False)
+
+plt.tight_layout()
+plt.savefig('prediccion_3_saturacion.png', dpi=150, bbox_inches='tight', facecolor=COLOR_BG)
+plt.show()
+print("✅ Predicción 3 guardada.")
+
+# ============================================================
+# PASO FINAL: DESCARGAR LAS 3 IMÁGENES
+# ============================================================
+print("\n📥 Descargando las 3 imágenes...")
+files.download('prediccion_1_toneladas.png')
+files.download('prediccion_2_tiempo.png')
+files.download('prediccion_3_saturacion.png')
+print("🎉 ¡Listo! Revisa tu carpeta de descargas.")
