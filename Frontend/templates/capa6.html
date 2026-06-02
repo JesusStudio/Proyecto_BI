@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoBI — Capa 6: Capa Semántica</title>
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .kpi-sem-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .kpi-sem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi-sem-card .val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .kpi-sem-card .lbl {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .catalog-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .catalog-card h4 {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .catalog-card p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+    .rules-table th {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text-muted);
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+    .rules-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+    .rules-table tr:last-child td { border-bottom: none; }
+    .rules-table tr:hover td { background: var(--bg-hover); }
+    .rule-condition {
+      color: var(--amber);
+      font-size: 11px;
+    }
+    .rule-desc-cell {
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h3>EcoBI</h3>
+        <span>RESIDUOS SÓLIDOS</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/capa1" class="nav-link"><i class="fa-solid fa-database"></i> Capa 1: Fuentes de Datos</a></li>
+      <li><a href="/capa2" class="nav-link"><i class="fa-solid fa-layer-group"></i> Capa 2: Staging</a></li>
+      <li><a href="/capa3" class="nav-link"><i class="fa-solid fa-gears"></i> Capa 3: Proceso ETL</a></li>
+      <li><a href="/capa4" class="nav-link"><i class="fa-solid fa-warehouse"></i> Capa 4: Data Warehouse</a></li>
+      <li><a href="/capa5" class="nav-link"><i class="fa-solid fa-brain"></i> Capa 5: IA Predictiva</a></li>
+      <li><a href="/capa6" class="nav-link active"><i class="fa-solid fa-book-open"></i> Capa 6: Capa Semántica</a></li>
+      <li><a href="/capa7" class="nav-link"><i class="fa-solid fa-chart-line"></i> Capa 7: Dashboard</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">SYS_BI V1.0</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="toggle-sidebar"><i class="fa-solid fa-bars"></i></button>
+        <h2>Dashboard Ejecutivo — Gestión de Residuos Sólidos <span>| Lima Norte</span></h2>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-user"><i class="fa-solid fa-circle" style="color:var(--green);font-size:7px"></i> Analista Info</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <p class="page-title">Capa 6: Capa Semántica</p>
+      <p class="page-subtitle">Definición de KPIs, Reglas de Negocio y Catálogo Semántico para consumo en Dashboard.</p>
+
+      <!-- Sección 1: Medidas y KPIs -->
+      <div class="section-heading"><i class="fa-solid fa-square-poll-vertical"></i> 1. Medidas y KPIs (Datos en Tiempo Real)</div>
+
+      <div id="sem-kpis">
+        <div class="kpi-sem-grid">
+          <div class="kpi-sem-card">
+            <div class="val" id="sem-kpi1">—</div>
+            <div class="lbl">Toneladas Recolectadas (KPI 1)</div>
+          </div>
+          <div class="kpi-sem-card">
+            <div class="val" style="color:var(--cyan)" id="sem-kpi2">—</div>
+            <div class="lbl">Tiempo Prom. Recolección (KPI 2)</div>
+          </div>
+          <div class="kpi-sem-card">
+            <div class="val" style="color:var(--amber)" id="sem-kpi3">—</div>
+            <div class="lbl">Saturación Contenedores (KPI 3)</div>
+          </div>
+          <div class="kpi-sem-card">
+            <div class="val" style="color:var(--red)" id="sem-kpi4">—</div>
+            <div class="lbl">Total Quejas Ciudadanas (KPI 4)</div>
+          </div>
+          <div class="kpi-sem-card">
+            <div class="val" style="color:var(--purple)" id="sem-kpi5">—</div>
+            <div class="lbl">Distancia Prom. Recorrida (KPI 5)</div>
+          </div>
+        </div>
+        <div style="padding:10px 14px;border:1px solid rgba(245,158,11,.2);border-radius:var(--radius-md);background:rgba(245,158,11,.04)">
+          <p style="font-family:var(--font-mono);font-size:11px;color:var(--amber)">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right:6px"></i>
+            Carga datos en Capa 1 para ver KPIs en Tiempo real.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sección 2: Reglas de Negocio -->
+      <div class="section-heading" style="margin-top:28px"><i class="fa-solid fa-gavel"></i> 2. Reglas de Negocio</div>
+      <div class="card">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Regla / Lógica Condicional</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+          <tbody id="sem-reglas">
+            <tr>
+              <td class="rule-condition">SI TiempoRecoleccion &gt; 60 ENTONCES "DEMORA CRÍTICA"</td>
+              <td class="rule-desc-cell">Identifica rutas con congestión o fallas mecánicas que afectan la recolección.</td>
+            </tr>
+            <tr>
+              <td class="rule-condition">SI PorcentajeSaturacion &gt;= 80% ENTONCES "ALERTA DESBORDAMIENTO"</td>
+              <td class="rule-desc-cell">Activa despacho adicional de camiones a la zona saturada.</td>
+            </tr>
+            <tr>
+              <td class="rule-condition">SI Clase = "Peligroso" ENTONCES Prioridad = "ALTA"</td>
+              <td class="rule-desc-cell">Clasifica el residuo hospitalario para manejo especial y ruta segregada.</td>
+            </tr>
+            <tr>
+              <td class="rule-condition">SI NumeroQuejas &gt; 5 ENTONCES "REVISIÓN DE RUTA"</td>
+              <td class="rule-desc-cell">Activa inspección de frecuencia y horario de recolección en el sector.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sección 3: Catálogo Semántico -->
+      <div class="section-heading" style="margin-top:28px"><i class="fa-solid fa-book"></i> 3. Catálogo Semántico (Glosario)</div>
+      <div class="catalog-grid">
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-leaf" style="margin-right:6px"></i>Residuo Orgánico</h4>
+          <p>Residuo de origen biológico domiciliario; alimenticio susceptible de compostaje o biogás.</p>
+        </div>
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-weight-scale" style="margin-right:6px"></i>Toneladas Recolectadas (KPI 1)</h4>
+          <p>Peso total de residuos recogido en una ruta o período, indicador principal de eficiencia operativa.</p>
+        </div>
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-gauge-high" style="margin-right:6px"></i>Saturación de Contenedor (KPI 3)</h4>
+          <p>Porcentaje de llenado del contenedor respecto a su capacidad máxima. &gt;32% activa protocolo de emergencia.</p>
+        </div>
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-message" style="margin-right:6px"></i>Tasa de Quejas (KPI 4)</h4>
+          <p>Número de reportes ciudadanos por servicio deficiente en una zona. Base para reasignación de rutas.</p>
+        </div>
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-snowflake" style="margin-right:6px"></i>Copo de Nieve (Snowflake)</h4>
+          <p>Esquema dimensional donde las tablas dimensión están normalizadas en sub-dimensiones para reducir redundancia.</p>
+        </div>
+        <div class="catalog-card">
+          <h4><i class="fa-solid fa-triangle-exclamation" style="color:var(--red);margin-right:6px"></i>EsPeligroso</h4>
+          <p>Atributo booleano de Dim_ClaseResiduo. TRUE = requiere protocolo especial de manejo y transporte segregado.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="location.href='/capa5'">
+        <i class="fa-solid fa-arrow-left"></i> Regresar a IA
+      </button>
+      <button class="btn btn-primary" onclick="location.href='/capa7'">
+        <i class="fa-solid fa-check"></i> Finalizar y ver Dashboard
+      </button>
+    </div>
+  </div>
+</div>
+<script src="../static/app.js"></script>
+</body>
+</html>

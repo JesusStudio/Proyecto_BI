@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoBI — Capa 3: Proceso ETL</title>
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h3>EcoBI</h3>
+        <span>RESIDUOS SÓLIDOS</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/capa1" class="nav-link"><i class="fa-solid fa-database"></i> Capa 1: Fuentes de Datos</a></li>
+      <li><a href="/capa2" class="nav-link"><i class="fa-solid fa-layer-group"></i> Capa 2: Staging</a></li>
+      <li><a href="/capa3" class="nav-link active"><i class="fa-solid fa-gears"></i> Capa 3: Proceso ETL</a></li>
+      <li><a href="/capa4" class="nav-link"><i class="fa-solid fa-warehouse"></i> Capa 4: Data Warehouse</a></li>
+      <li><a href="/capa5" class="nav-link"><i class="fa-solid fa-brain"></i> Capa 5: IA Predictiva</a></li>
+      <li><a href="/capa6" class="nav-link"><i class="fa-solid fa-book-open"></i> Capa 6: Capa Semántica</a></li>
+      <li><a href="/capa7" class="nav-link"><i class="fa-solid fa-chart-line"></i> Capa 7: Dashboard</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">SYS_BI V1.0</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="toggle-sidebar"><i class="fa-solid fa-bars"></i></button>
+        <h2>Dashboard Ejecutivo — Gestión de Residuos Sólidos <span>| Lima Norte</span></h2>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" id="btn-iniciar-etl" style="font-size:11px;padding:7px 14px">
+          <i class="fa-solid fa-play"></i> Ejecutar Pipeline ETL
+        </button>
+        <span class="badge-user"><i class="fa-solid fa-circle" style="color:var(--green);font-size:7px"></i> Analista Info</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <p class="page-title">Capa 3: Proceso ETL</p>
+      <p class="page-subtitle">Extract, Transform, Load — Monitor de Pipeline</p>
+
+      <!-- Pipeline visual -->
+      <div class="pipeline">
+        <div class="pipeline-step" id="step-1">
+          <span class="step-icon"><i class="fa-solid fa-folder-open"></i></span>
+          <div class="step-name">1. Extracción</div>
+          <div class="step-desc">Leer CSV</div>
+        </div>
+        <div class="pipeline-step" id="step-2">
+          <span class="step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <div class="step-name">2. Transformación</div>
+          <div class="step-desc">Limpiar Sin Nulos</div>
+        </div>
+        <div class="pipeline-step" id="step-3">
+          <span class="step-icon"><i class="fa-solid fa-database"></i></span>
+          <div class="step-name">3. Carga</div>
+          <div class="step-desc">Insertar en SQL Server</div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <!-- Estado del ETL -->
+      <p id="etl-status" style="margin-top:10px;font-family:var(--font-mono);font-size:12px;color:var(--text-muted);text-align:right">
+        Esperando ejecución…
+      </p>
+
+      <!-- Log terminal -->
+      <div class="section-heading"><i class="fa-solid fa-terminal"></i> Log de Ejecución</div>
+      <div class="log-box" id="etl-log">
+        <div class="log-line log-info">[SISTEMA] Pipeline ETL listo. Presiona "Ejecutar Pipeline ETL" para iniciar.</div>
+      </div>
+
+      <!-- Resumen de pasos -->
+      <div class="section-heading" style="margin-top:24px"><i class="fa-solid fa-circle-info"></i> Descripción del Pipeline</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-folder-open"></i> Extracción</div>
+          <p style="font-size:12px;color:var(--text-secondary)">Lee los archivos CSV de la zona de Staging. Detecta automáticamente columnas y tipos de datos.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Transformación</div>
+          <p style="font-size:12px;color:var(--text-secondary)">Elimina nulos y duplicados. Resuelve claves foráneas contra las dimensiones del DW (Snowflake).</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-database"></i> Carga</div>
+          <p style="font-size:12px;color:var(--text-secondary)">Inserta registros validados en <code style="color:var(--green)">Fact_Recoleccion</code> usando transacciones SQL Server.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="location.href='/capa2'">
+        <i class="fa-solid fa-arrow-left"></i> Regresar
+      </button>
+      <button class="btn btn-secondary" onclick="location.href='/capa2'">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn btn-primary" onclick="location.href='/capa4'">
+        <i class="fa-solid fa-check"></i> Aceptar y Continuar
+      </button>
+    </div>
+  </div>
+</div>
+<script src="../static/app.js"></script>
+</body>
+</html>

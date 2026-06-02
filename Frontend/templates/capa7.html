@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoBI — Capa 7: Dashboard Ejecutivo</title>
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* KPI strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    /* Dashboard section labels */
+    .dash-section-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 4px;
+    }
+    /* Charts layout */
+    .charts-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .chart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+    .chart-panel h4 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .chart-panel h4 i { color: var(--green); }
+    /* Predictive badge */
+    .pred-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      background: rgba(167,139,250,.12);
+      color: var(--purple);
+      border: 1px solid rgba(167,139,250,.25);
+      margin-left: auto;
+    }
+    /* Tabla dashboard */
+    .dash-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .dash-table th {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+    .dash-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .dash-table tr:hover td { background: var(--bg-hover); }
+    .dash-table tr:last-child td { border-bottom: none; }
+    /* Filters compact */
+    .filter-compact {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .filter-compact label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+    /* Total counter */
+    #db-total {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+      align-self: flex-end;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h3>EcoBI</h3>
+        <span>RESIDUOS SÓLIDOS</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/capa1" class="nav-link"><i class="fa-solid fa-database"></i> Capa 1: Fuentes de Datos</a></li>
+      <li><a href="/capa2" class="nav-link"><i class="fa-solid fa-layer-group"></i> Capa 2: Staging</a></li>
+      <li><a href="/capa3" class="nav-link"><i class="fa-solid fa-gears"></i> Capa 3: Proceso ETL</a></li>
+      <li><a href="/capa4" class="nav-link"><i class="fa-solid fa-warehouse"></i> Capa 4: Data Warehouse</a></li>
+      <li><a href="/capa5" class="nav-link"><i class="fa-solid fa-brain"></i> Capa 5: IA Predictiva</a></li>
+      <li><a href="/capa6" class="nav-link"><i class="fa-solid fa-book-open"></i> Capa 6: Capa Semántica</a></li>
+      <li><a href="/capa7" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Capa 7: Dashboard</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">SYS_BI V1.0</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="toggle-sidebar"><i class="fa-solid fa-bars"></i></button>
+        <h2>Dashboard Ejecutivo — Gestión de Residuos Sólidos <span>| Lima Norte</span></h2>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-user"><i class="fa-solid fa-circle" style="color:var(--green);font-size:7px"></i> Analista Info</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- FILTROS DE PANEL -->
+      <div class="filter-compact">
+        <div>
+          <label>Distrito</label>
+          <select class="filter-select" id="filtro-distrito" style="min-width:140px">
+            <option value="TODOS">-- Todos --</option>
+            <option value="Independencia">Independencia</option>
+            <option value="Los Olivos">Los Olivos</option>
+            <option value="San Martín de Porres">San Martín de Porres</option>
+            <option value="Comas">Comas</option>
+            <option value="Carabayllo">Carabayllo</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo Residuo</label>
+          <select class="filter-select" id="filtro-residuo" style="min-width:180px">
+            <option value="TODOS">-- Todos --</option>
+            <option value="Residuo Orgánico Domiciliario">Orgánico Domiciliario</option>
+            <option value="Papel y Cartón">Papel y Cartón</option>
+            <option value="Plástico PET">Plástico PET</option>
+            <option value="Residuo Hospitalario">Residuo Hospitalario</option>
+            <option value="Aceite Usado">Aceite Usado</option>
+          </select>
+        </div>
+        <div>
+          <label>Mes</label>
+          <select class="filter-select" id="filtro-mes" style="min-width:120px">
+            <option value="TODOS">-- Todos --</option>
+            <option value="1">Enero</option>
+            <option value="2">Febrero</option>
+            <option value="3">Marzo</option>
+            <option value="4">Abril</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-filtrar" style="margin-top:auto;font-size:11px;padding:8px 16px">
+          <i class="fa-solid fa-filter"></i> Filtrar
+        </button>
+        <span id="db-total" style="margin-top:auto">Registros Filtrados: —</span>
+      </div>
+
+      <!-- ── SECCIÓN I: KPIs ── -->
+      <div class="dash-section-label"><i class="fa-solid fa-square-poll-vertical" style="margin-right:5px"></i>SECCIÓN I: KPIs PRINCIPALES</div>
+      <div class="kpi-strip">
+        <div class="kpi-card green">
+          <div class="kpi-label">Total Toneladas</div>
+          <div class="kpi-value" id="db-toneladas">0 t</div>
+          <i class="fa-solid fa-weight-scale kpi-icon"></i>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-label">T. Prom. Recolección</div>
+          <div class="kpi-value" id="db-tiempo">0 min</div>
+          <i class="fa-solid fa-clock kpi-icon"></i>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Saturación Prom.</div>
+          <div class="kpi-value" id="db-saturacion">0%</div>
+          <i class="fa-solid fa-gauge-high kpi-icon"></i>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Total Quejas</div>
+          <div class="kpi-value" id="db-quejas">0</div>
+          <i class="fa-solid fa-message kpi-icon"></i>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Distancia Prom.</div>
+          <div class="kpi-value" id="db-distancia">0 km</div>
+          <i class="fa-solid fa-route kpi-icon"></i>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN I: ANALÍTICA DESCRIPTIVA ── -->
+      <div class="section-heading"><i class="fa-solid fa-chart-bar"></i> SECCIÓN I: ANALÍTICA DESCRIPTIVA (HISTÓRICO)</div>
+
+      <!-- Fila 1: Barras + Dona -->
+      <div class="charts-row-2">
+        <div class="chart-panel">
+          <h4><i class="fa-solid fa-city"></i> TOTAL TONELADAS POR DISTRITO</h4>
+          <canvas id="chart-distritos" height="200"></canvas>
+        </div>
+        <div class="chart-panel">
+          <h4><i class="fa-solid fa-recycle"></i> TOTAL TONELADAS POR TIPO DE RESIDUO</h4>
+          <canvas id="chart-residuos" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Fila 2: Tabla de Residuos / Quejas + Línea de tiempo -->
+      <div class="charts-row-2" style="margin-bottom:24px">
+        <div class="chart-panel">
+          <h4><i class="fa-solid fa-table"></i> RESIDUO / TONELADAS / QUEJAS</h4>
+          <div style="overflow-x:auto;max-height:260px;overflow-y:auto">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Residuo</th>
+                  <th>Toneladas</th>
+                  <th>Quejas</th>
+                  <th>Saturación</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-dashboard">
+                <tr>
+                  <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i>Cargando datos…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="chart-panel">
+          <h4><i class="fa-solid fa-chart-line"></i> TOTAL TONELADAS POR FECHA / MES</h4>
+          <canvas id="chart-meses" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- ── SECCIÓN II: COMPONENTE PREDICTIVO ── -->
+      <div class="section-heading"><i class="fa-solid fa-wand-magic-sparkles"></i> SECCIÓN II: COMPONENTE PREDICTIVO (INFERENCIA IA)</div>
+
+      <div class="charts-row-3">
+        <!-- Pred 1: Toneladas Futuras -->
+        <div class="chart-panel">
+          <h4>
+            <i class="fa-solid fa-weight-scale"></i>
+            PREDICCIÓN DE TONELADAS FUTURAS
+            <span class="pred-badge"><i class="fa-solid fa-brain"></i> IA</span>
+          </h4>
+          <canvas id="chart-pred1" height="200"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <span class="badge badge-green" style="font-size:10px">Regresión Lineal</span>
+          </div>
+        </div>
+
+        <!-- Pred 2: Tiempo de Recolección -->
+        <div class="chart-panel">
+          <h4>
+            <i class="fa-solid fa-clock"></i>
+            PREDICCIÓN DE TIEMPO DE RECOLECCIÓN
+            <span class="pred-badge"><i class="fa-solid fa-brain"></i> IA</span>
+          </h4>
+          <canvas id="chart-pred2" height="200"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <span class="badge badge-amber" style="font-size:10px">Random Forest</span>
+          </div>
+        </div>
+
+        <!-- Pred 3: Saturación de Contenedores -->
+        <div class="chart-panel">
+          <h4>
+            <i class="fa-solid fa-gauge-high"></i>
+            PREDICCIÓN DE SATURACIÓN DE CONTENEDORES
+            <span class="pred-badge"><i class="fa-solid fa-brain"></i> IA</span>
+          </h4>
+          <canvas id="chart-pred3" height="200"></canvas>
+          <div style="margin-top:10px;text-align:center">
+            <span class="badge badge-purple" style="font-size:10px">Regresión Lineal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón para ejecutar predicciones desde el dashboard -->
+      <div style="text-align:center;padding:20px 0 10px">
+        <button class="btn btn-primary" id="btn-predecir" style="font-size:12px;padding:10px 24px">
+          <i class="fa-solid fa-brain"></i> Entrenar y Predecir (Carga Predicciones)
+        </button>
+        <p id="pred-status" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-top:8px">
+          Presiona el botón para cargar las predicciones de IA.
+        </p>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../static/app.js"></script>
+<script>
+  // Override renderTabla7 para mostrar columnas correctas en capa7
+  const _origRenderTabla7 = window.renderTabla7;
+  function renderTabla7(filas) {
+    const tbody = document.getElementById('tabla-dashboard');
+    if (!tbody) return;
+    if (!filas || filas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">Sin datos para los filtros seleccionados.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = filas.map(f => `
+      <tr>
+        <td>${f.residuo}</td>
+        <td>${f.toneladas} t</td>
+        <td>${f.saturacion ? Math.round(f.saturacion / 100 * (f.toneladas || 1)) : 0}</td>
+        <td>${f.saturacion}%</td>
+        <td><span class="badge ${f.estado === 'Crítico' ? 'badge-red' : 'badge-green'}">${f.estado}</span></td>
+      </tr>
+    `).join('');
+  }
+  // Also override renderBar to use 'doughnut' for residuos chart
+  const _origRenderBar = window.renderBar;
+  const charts7_local = {};
+  window.renderBar = function(canvasId, label, objData, color, colorA) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    if (charts7_local[canvasId]) charts7_local[canvasId].destroy();
+    const labels = Object.keys(objData);
+    const values = Object.values(objData);
+    const isDonut = canvasId === 'chart-residuos';
+    const palette = [
+      'rgba(34,197,94,0.7)','rgba(52,211,153,0.7)','rgba(245,158,11,0.7)',
+      'rgba(239,68,68,0.7)','rgba(167,139,250,0.7)'
+    ];
+    charts7_local[canvasId] = new Chart(ctx, {
+      type: isDonut ? 'doughnut' : 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label,
+          data: values,
+          backgroundColor: isDonut ? palette : colorA,
+          borderColor: isDonut ? palette.map(c => c.replace('0.7','1')) : color,
+          borderWidth: 1
+        }]
+      },
+      options: isDonut ? {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#7a9982', font: { family: "'Space Mono'", size: 10 }, boxWidth: 10 } }
+        }
+      } : {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { labels: { color: '#7a9982', font: { family: "'Space Mono'", size: 10 }, boxWidth: 10 } } },
+        scales: {
+          x: { ticks: { color: '#7a9982', font: { family: "'Space Mono'", size: 10 } }, grid: { color: '#243029' } },
+          y: { ticks: { color: '#7a9982', font: { family: "'Space Mono'", size: 10 } }, grid: { color: '#243029' } }
+        }
+      }
+    });
+  };
+</script>
+</body>
+</html>

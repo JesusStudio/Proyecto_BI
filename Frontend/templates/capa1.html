@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoBI — Capa 1: Fuentes de Datos</title>
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h3>EcoBI</h3>
+        <span>RESIDUOS SÓLIDOS</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/capa1" class="nav-link active"><i class="fa-solid fa-database"></i> Capa 1: Fuentes de Datos</a></li>
+      <li><a href="/capa2" class="nav-link"><i class="fa-solid fa-layer-group"></i> Capa 2: Staging</a></li>
+      <li><a href="/capa3" class="nav-link"><i class="fa-solid fa-gears"></i> Capa 3: Proceso ETL</a></li>
+      <li><a href="/capa4" class="nav-link"><i class="fa-solid fa-warehouse"></i> Capa 4: Data Warehouse</a></li>
+      <li><a href="/capa5" class="nav-link"><i class="fa-solid fa-brain"></i> Capa 5: IA Predictiva</a></li>
+      <li><a href="/capa6" class="nav-link"><i class="fa-solid fa-book-open"></i> Capa 6: Capa Semántica</a></li>
+      <li><a href="/capa7" class="nav-link"><i class="fa-solid fa-chart-line"></i> Capa 7: Dashboard</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">SYS_BI V1.0</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="toggle-sidebar"><i class="fa-solid fa-bars"></i></button>
+        <h2>Dashboard Ejecutivo — Gestión de Residuos Sólidos <span>| Lima Norte</span></h2>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-user"><i class="fa-solid fa-circle" style="color:var(--green);font-size:7px"></i> Analista Info</span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <p class="page-title">Capa 1: Fuentes de Datos</p>
+      <p class="page-subtitle">Ingesta de reportes de recolección de residuos (Independencia, Comas, SMP, Los Olivos, Carabayllo).</p>
+
+      <!-- Upload Zone -->
+      <label class="upload-zone" for="file-upload">
+        <i class="fa-solid fa-upload"></i>
+        <h3>Selecciona o Arrastra Archivos CSV</h3>
+        <p>Sube: fact_recoleccion.csv (Max 50MB)</p>
+        <input type="file" id="file-upload" class="file-input" accept=".csv,.xlsx"/>
+      </label>
+
+      <p id="upload-msg" style="margin-top:14px;font-family:var(--font-mono);font-size:12px;min-height:18px"></p>
+
+      <!-- Preview CSV -->
+      <div id="preview-container" style="display:none;margin-top:20px">
+        <div class="section-heading"><i class="fa-solid fa-table"></i> Preview del archivo</div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)">
+          <table class="data-table" id="preview-table"></table>
+        </div>
+      </div>
+
+      <!-- Fuentes externas -->
+      <div class="section-heading" style="margin-top:28px">
+    <i class="fa-solid fa-database"></i>
+    Estado de la Base de Datos
+</div>
+
+<div class="source-card">
+    <div class="source-card-icon"
+         style="background:rgba(34,197,94,.1);color:var(--green)">
+        <i class="fa-solid fa-database"></i>
+    </div>
+
+    <div>
+        <h4>SQL Server</h4>
+
+        <p id="db-nombre">
+            Verificando conexión...
+        </p>
+
+        <span id="db-estado" class="badge badge-amber">
+            ● Consultando
+        </span>
+
+        <p id="db-registros"
+           style="margin-top:10px;font-size:12px;color:var(--text-muted)">
+        </p>
+    </div>
+</div>
+
+      <!-- Nota demo -->
+      <div style="margin-top:24px;padding:14px 18px;border:1px solid rgba(245,158,11,.25);border-radius:var(--radius-md);background:rgba(245,158,11,.05)">
+        <p style="font-family:var(--font-mono);font-size:12px;color:var(--amber)">
+          <i class="fa-solid fa-circle-info" style="margin-right:8px"></i>
+          <strong>Demo:</strong> Si no tienes un CSV, puedes usar el botón de abajo para cargar 1000 registros simulados de prueba.
+        </p>
+      </div>
+    </main>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="location.href='/capa2'">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn btn-danger" id="btn-demo">
+        <i class="fa-solid fa-stop"></i> Cargar Demo (1000 registros)
+      </button>
+      <button class="btn btn-primary" onclick="location.href='/capa2'">
+        <i class="fa-solid fa-check"></i> Aceptar y Continuar
+      </button>
+    </div>
+  </div>
+</div>
+<script src="../static/app.js"></script>
+</body>
+</html>

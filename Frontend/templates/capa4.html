@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoBI — Capa 4: Data Warehouse</title>
+  <link rel="stylesheet" href="../static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* ===== DARK IDE-STYLE SCHEMA ===== */
+    .schema-wrapper {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 32px 28px;
+      overflow-x: auto;
+    }
+
+    /* Canvas principal del diagrama */
+    .schema-canvas {
+      position: relative;
+      min-width: 1100px;
+      min-height: 560px;
+    }
+
+    /* Líneas SVG de relaciones */
+    .schema-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Tabla genérica estilo IDE */
+    .db-table {
+      position: absolute;
+      width: 190px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+      font-size: 11.5px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.5);
+    }
+
+    .db-table.fact-table {
+      border-color: #3fb950;
+      box-shadow: 0 0 0 1px #3fb950, 0 4px 20px rgba(63,185,80,.18);
+      width: 210px;
+    }
+
+    .db-table-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #30363d;
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+
+    .fact-table .db-table-header {
+      background: #1c2e1e;
+      color: #3fb950;
+    }
+
+    .db-table:not(.fact-table) .db-table-header {
+      background: #1c2233;
+      color: #79c0ff;
+    }
+
+    .db-table-header .header-icon {
+      font-size: 11px;
+    }
+
+    /* Filas de campos */
+    .db-field {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-bottom: 1px solid #21262d;
+      color: #8b949e;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .db-field:last-child { border-bottom: none; }
+
+    /* PK — amarillo dorado */
+    .db-field.pk {
+      color: #e3b341;
+    }
+    .db-field.pk .fi { color: #e3b341; }
+
+    /* FK — cyan */
+    .db-field.fk {
+      color: #58a6ff;
+    }
+    .db-field.fk .fi { color: #58a6ff; }
+
+    /* KPI — verde */
+    .db-field.kpi {
+      color: #3fb950;
+    }
+
+    /* Separador KPIs */
+    .db-separator {
+      height: 1px;
+      background: #30363d;
+      margin: 2px 0;
+    }
+    .db-separator-label {
+      padding: 3px 12px 2px;
+      font-size: 9.5px;
+      color: #484f58;
+      letter-spacing: .8px;
+      font-family: 'Consolas', monospace;
+      background: #0d1117;
+      border-bottom: 1px solid #21262d;
+    }
+
+    /* Ícono de campo */
+    .fi {
+      font-size: 9px;
+      width: 13px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    /* ===== Leyenda ===== */
+    .schema-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #21262d;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Consolas', monospace;
+      font-size: 10.5px;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ===== Etiquetas de cardinalidad ===== */
+    .card-label {
+      font-family: 'Consolas', monospace;
+      font-size: 10px;
+      fill: #484f58;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h3>EcoBI</h3>
+        <span>RESIDUOS SÓLIDOS</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/capa1" class="nav-link"><i class="fa-solid fa-database"></i> Capa 1: Fuentes de Datos</a></li>
+      <li><a href="/capa2" class="nav-link"><i class="fa-solid fa-layer-group"></i> Capa 2: Staging</a></li>
+      <li><a href="/capa3" class="nav-link"><i class="fa-solid fa-gears"></i> Capa 3: Proceso ETL</a></li>
+      <li><a href="/capa4" class="nav-link active"><i class="fa-solid fa-warehouse"></i> Capa 4: Data Warehouse</a></li>
+      <li><a href="/capa5" class="nav-link"><i class="fa-solid fa-brain"></i> Capa 5: IA Predictiva</a></li>
+      <li><a href="/capa6" class="nav-link"><i class="fa-solid fa-book-open"></i> Capa 6: Capa Semántica</a></li>
+      <li><a href="/capa7" class="nav-link"><i class="fa-solid fa-chart-line"></i> Capa 7: Dashboard</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted)">SYS_BI V1.0</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-toggle" id="toggle-sidebar"><i class="fa-solid fa-bars"></i></button>
+        <h2>Dashboard Ejecutivo — Gestión de Residuos Sólidos <span>| Lima Norte</span></h2>
+      </div>
+      <div class="topbar-right">
+        <span class="badge-user"><i class="fa-solid fa-circle" style="color:var(--green);font-size:7px"></i> Analista Info</span>
+      </div>
+    </header>
+
+    <main class="content-area" id="dw-stats-container">
+      <p class="page-title">Capa 4: Data Warehouse</p>
+
+      <!-- Info banner -->
+      <div style="padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);margin-bottom:22px;display:flex;align-items:center;gap:10px">
+        <i class="fa-solid fa-snowflake" style="color:var(--cyan);font-size:18px"></i>
+        <div>
+          <p style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-primary)">Almacenamiento Dimensional — Copo de Nieve (Snowflake Schema)</p>
+          <p style="font-size:11.5px;color:var(--text-muted)">Proceso relacional Snowflake (3NF) con dimensiones analíticas utilizan la redundancia y optimizan el almacenamiento masivo.</p>
+        </div>
+      </div>
+
+      <!-- KPIs del DW -->
+      <div class="dw-grid" style="margin-bottom:22px">
+        <div class="dw-stat">
+          <div class="num" id="dw-total">—</div>
+          <div class="lbl">Registros Fact</div>
+        </div>
+        <div class="dw-stat">
+          <div class="num" id="dw-toneladas" style="font-size:22px">—</div>
+          <div class="lbl">Total Toneladas</div>
+        </div>
+        <div class="dw-stat">
+          <div class="num" id="dw-tiempo" style="color:var(--cyan)">—</div>
+          <div class="lbl">Tiempo Promedio</div>
+        </div>
+        <div class="dw-stat">
+          <div class="num" id="dw-saturacion" style="color:var(--amber)">—</div>
+          <div class="lbl">Saturación Prom.</div>
+        </div>
+        <div class="dw-stat">
+          <div class="num" id="dw-quejas" style="color:var(--red)">—</div>
+          <div class="lbl">Total Quejas</div>
+        </div>
+        <div class="dw-stat">
+          <div class="num" id="dw-distancia" style="color:var(--purple)">—</div>
+          <div class="lbl">Distancia Prom.</div>
+        </div>
+      </div>
+
+      <!-- Schema Diagram -->
+      <div class="section-heading"><i class="fa-solid fa-diagram-project"></i> Esquema Copo de Nieve</div>
+
+      <div class="schema-wrapper">
+        <div class="schema-canvas" id="schema-canvas">
+
+          <!-- ══════════════ SVG CONECTORES ══════════════ -->
+          <svg class="schema-svg" id="conn-svg"></svg>
+
+          <!-- ══ FILA SUPERIOR ══ -->
+
+          <!-- Dim_Distrito (sub-dim, col 0) -->
+          <div class="db-table" id="t-distrito" style="left:0px; top:0px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-map-pin header-icon" style="color:#79c0ff"></i>
+              Dim_Distrito
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>DistritoKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>CodigoDistrito</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>NombreDistrito</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Provincia</div>
+          </div>
+
+          <!-- Dim_Zona (dim, col 1) -->
+          <div class="db-table" id="t-zona" style="left:230px; top:0px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-location-dot header-icon" style="color:#79c0ff"></i>
+              Dim_Zona
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>ZonaKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>CodigoZona</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>NombreZona</div>
+            <div class="db-field fk"><span class="fi">🔗</span>DistritoKey (FK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Sector</div>
+          </div>
+
+          <!-- Fact_Recoleccion (centro, col 2) -->
+          <div class="db-table fact-table" id="t-fact" style="left:460px; top:0px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-star header-icon" style="color:#3fb950"></i>
+              Fact_Recoleccion
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>RecoleccionKey (PK)</div>
+            <div class="db-field fk"><span class="fi">🔗</span>ZonaKey (FK)</div>
+            <div class="db-field fk"><span class="fi">🔗</span>TiempoKey (FK)</div>
+            <div class="db-field fk"><span class="fi">🔗</span>CamionKey (FK)</div>
+            <div class="db-field fk"><span class="fi">🔗</span>ContenedorKey (FK)</div>
+            <div class="db-field fk"><span class="fi">🔗</span>TipoResiduoKey (FK)</div>
+            <div class="db-separator-label">— KPIs —</div>
+            <div class="db-field kpi"><span class="fi" style="color:#3fb950">▸</span>ToneladasRecolectadas</div>
+            <div class="db-field kpi"><span class="fi" style="color:#3fb950">▸</span>TiempoRecoleccion</div>
+            <div class="db-field kpi"><span class="fi" style="color:#3fb950">▸</span>PorcentajeSaturacion</div>
+            <div class="db-field kpi"><span class="fi" style="color:#3fb950">▸</span>NumeroQuejas</div>
+            <div class="db-field kpi"><span class="fi" style="color:#3fb950">▸</span>DistanciaKm</div>
+          </div>
+
+          <!-- Dim_Tiempo (col 3) -->
+          <div class="db-table" id="t-tiempo" style="left:710px; top:0px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-calendar header-icon" style="color:#79c0ff"></i>
+              Dim_Tiempo
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>TiempoKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Fecha</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Año | Mes | Día</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>NombreMes</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Trimestre</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>DiaSemana</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>EsFeriado</div>
+          </div>
+
+          <!-- Dim_TipoCamion (col 4) -->
+          <div class="db-table" id="t-tipocamion" style="left:940px; top:0px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-truck header-icon" style="color:#79c0ff"></i>
+              Dim_TipoCamion
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>TipoCamionKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>DescripcionTipo</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>CapacidadTonMax</div>
+          </div>
+
+          <!-- ══ FILA INFERIOR ══ -->
+
+          <!-- Dim_ClaseResiduo (col 0, bajo Distrito) -->
+          <div class="db-table" id="t-claseresiduo" style="left:0px; top:310px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-recycle header-icon" style="color:#79c0ff"></i>
+              Dim_ClaseResiduo
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>ClaseResiduoKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>CodigoClase</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Clase</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>EsPeligroso</div>
+          </div>
+
+          <!-- Dim_Tipo_Residuo (col 1, bajo Zona) -->
+          <div class="db-table" id="t-tiporesidue" style="left:230px; top:310px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-trash header-icon" style="color:#79c0ff"></i>
+              Dim_Tipo_Residuo
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>TipoResiduoKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>NombreResiduo</div>
+            <div class="db-field fk"><span class="fi">🔗</span>ClaseResiduoKey (FK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>UnidadMedida</div>
+          </div>
+
+          <!-- Dim_Camion (col 2, bajo Fact) -->
+          <div class="db-table" id="t-camion" style="left:460px; top:310px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-truck-moving header-icon" style="color:#79c0ff"></i>
+              Dim_Camion
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>CamionKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Placa</div>
+            <div class="db-field fk"><span class="fi">🔗</span>TipoCamionKey (FK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>Estado</div>
+          </div>
+
+          <!-- Dim_Contenedor (col 3, bajo Tiempo) -->
+          <div class="db-table" id="t-contenedor" style="left:710px; top:310px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-box header-icon" style="color:#79c0ff"></i>
+              Dim_Contenedor
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>ContenedorKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>CodigoContenedor</div>
+            <div class="db-field fk"><span class="fi">🔗</span>TipoContenedorKey (FK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>UbicacionReferencia</div>
+          </div>
+
+          <!-- Dim_TipoContenedor (col 4, bajo TipoCamion) -->
+          <div class="db-table" id="t-tipocontenedor" style="left:940px; top:310px;">
+            <div class="db-table-header">
+              <i class="fa-solid fa-box-open header-icon" style="color:#79c0ff"></i>
+              Dim_TipoContenedor
+            </div>
+            <div class="db-field pk"><span class="fi">🔑</span>TipoContenedorKey (PK)</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>DescripcionConten</div>
+            <div class="db-field"><span class="fi" style="color:#484f58">·</span>VolumenLitros</div>
+          </div>
+
+        </div><!-- /schema-canvas -->
+
+        <!-- Leyenda -->
+        <div class="schema-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1c2e1e;border:1px solid #3fb950"></div>
+            <span style="color:#3fb950">Tabla Hecho (Fact)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1c2233;border:1px solid #79c0ff"></div>
+            <span style="color:#79c0ff">Dimensión</span>
+          </div>
+          <div class="legend-item">
+            <span style="color:#e3b341">🔑 PK — Clave Primaria</span>
+          </div>
+          <div class="legend-item">
+            <span style="color:#58a6ff">🔗 FK — Clave Foránea</span>
+          </div>
+          <div class="legend-item">
+            <span style="color:#3fb950">▸ KPI / Métrica</span>
+          </div>
+          <div class="legend-item">
+            <span style="color:#484f58">── 1  Uno a muchos  *</span>
+          </div>
+        </div>
+      </div><!-- /schema-wrapper -->
+
+    </main>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="location.href='/capa3'">
+        <i class="fa-solid fa-arrow-left"></i> Regresar
+      </button>
+      <button class="btn btn-secondary" onclick="location.href='/capa3'">
+        <i class="fa-solid fa-xmark"></i> Cancelar
+      </button>
+      <button class="btn btn-primary" onclick="location.href='/capa5'">
+        <i class="fa-solid fa-check"></i> Aceptar y Continuar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../static/app.js"></script>
+<script>
+/* ===================================================
+   Dibuja conectores SVG entre tablas, estilo IDE
+   =================================================== */
+(function() {
+  function center(el) {
+    return {
+      x: el.offsetLeft + el.offsetWidth / 2,
+      y: el.offsetTop  + el.offsetHeight / 2,
+      l: el.offsetLeft,
+      r: el.offsetLeft + el.offsetWidth,
+      t: el.offsetTop,
+      b: el.offsetTop  + el.offsetHeight,
+      w: el.offsetWidth,
+      h: el.offsetHeight
+    };
+  }
+
+  function draw() {
+    const svg = document.getElementById('conn-svg');
+    const canvas = document.getElementById('schema-canvas');
+
+    // Actualiza tamaño canvas
+    const maxRight  = 940 + 190 + 20;
+    const maxBottom = 310 + 150 + 20;
+    canvas.style.minWidth  = maxRight  + 'px';
+    canvas.style.minHeight = maxBottom + 'px';
+
+    const tables = {
+      distrito:       document.getElementById('t-distrito'),
+      zona:           document.getElementById('t-zona'),
+      fact:           document.getElementById('t-fact'),
+      tiempo:         document.getElementById('t-tiempo'),
+      tipocamion:     document.getElementById('t-tipocamion'),
+      claseresiduo:   document.getElementById('t-claseresiduo'),
+      tiporesidue:    document.getElementById('t-tiporesidue'),
+      camion:         document.getElementById('t-camion'),
+      contenedor:     document.getElementById('t-contenedor'),
+      tipocontenedor: document.getElementById('t-tipocontenedor'),
+    };
+
+    // Color de líneas
+    const COLOR_DIM  = '#30363d';
+    const COLOR_FACT = '#2d6a31';  // líneas fact → dim (verde oscuro)
+    const STROKE_W   = 1.5;
+
+    svg.innerHTML = '';
+
+    // Definición de marcadores de flecha
+    const defs = `<defs>
+      <marker id="arr-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M2 2L8 5L2 8" fill="none" stroke="${COLOR_DIM}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="arr-fact" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M2 2L8 5L2 8" fill="none" stroke="${COLOR_FACT}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>`;
+    svg.innerHTML = defs;
+
+    /* 
+      Relaciones a dibujar:
+        [fromId, toId, tipo, ancla_from, ancla_to]
+        tipo: 'dim' | 'fact'
+        ancla: 'r','l','t','b'
+    */
+    const relations = [
+      // Distrito → Zona (horizontal, fila sup)
+      ['distrito', 'zona',           'dim',  'r', 'l'],
+      // Zona ← Fact (horizontal, fila sup, left)
+      ['zona',     'fact',           'dim',  'r', 'l'],
+      // Fact → Tiempo (horizontal, fila sup, right)
+      ['fact',     'tiempo',         'dim',  'r', 'l'],
+      // TipoCamion ← Tiempo (horizontal)  — Tiempo nada con TipoCamion en imagen, skip
+      // Sub-dim inferiores:
+      // ClaseResiduo → TipoResiduo
+      ['claseresiduo', 'tiporesidue', 'dim', 'r', 'l'],
+      // TipoResiduo → Fact (vertical up)
+      ['tiporesidue',  'fact',        'fact', 't', 'b'],
+      // Camion → Fact (vertical up)
+      ['camion',       'fact',        'fact', 't', 'b'],
+      // TipoCamion → Camion (vertical down)
+      ['tipocamion',   'camion',      'dim',  'b', 't'],
+      // Contenedor → Fact (vertical up)
+      ['contenedor',   'fact',        'fact', 't', 'b'],
+      // TipoContenedor → Contenedor (horizontal)
+      ['tipocontenedor','contenedor', 'dim',  'l', 'r'],
+      // Tiempo → Fact  (vertical down → fact)
+      ['tiempo',       'fact',        'fact', 'b', 't'],
+      // Zona superior conecta a ClaseResiduo inferior vía Fact? 
+      // En la imagen Fact conecta hacia abajo con las dims inferiores
+    ];
+
+    function getAnchor(b, side) {
+      switch(side) {
+        case 'r': return { x: b.r, y: b.t + b.h/2 };
+        case 'l': return { x: b.l, y: b.t + b.h/2 };
+        case 't': return { x: b.l + b.w/2, y: b.t };
+        case 'b': return { x: b.l + b.w/2, y: b.b };
+      }
+    }
+
+    function labelPos(from, to, side) {
+      // "1" cerca del from, "*" cerca del to
+      return { fx: from.x, fy: from.y, tx: to.x, ty: to.y };
+    }
+
+    relations.forEach(([fid, tid, tipo, fside, tside]) => {
+      const fb = center(tables[fid]);
+      const tb = center(tables[tid]);
+      const f  = getAnchor(fb, fside);
+      const t  = getAnchor(tb, tside);
+      const color  = tipo === 'fact' ? COLOR_FACT : COLOR_DIM;
+      const marker = tipo === 'fact' ? 'arr-fact'  : 'arr-dim';
+
+      // Path L-shape ortogonal
+      let d;
+      const dx = Math.abs(t.x - f.x);
+      const dy = Math.abs(t.y - f.y);
+
+      if (fside === 'r' && tside === 'l') {
+        // horizontal
+        const mx = (f.x + t.x) / 2;
+        d = `M${f.x} ${f.y} L${mx} ${f.y} L${mx} ${t.y} L${t.x} ${t.y}`;
+      } else if (fside === 'l' && tside === 'r') {
+        const mx = (f.x + t.x) / 2;
+        d = `M${f.x} ${f.y} L${mx} ${f.y} L${mx} ${t.y} L${t.x} ${t.y}`;
+      } else if (fside === 'b' && tside === 't') {
+        // vertical down→up
+        const my = (f.y + t.y) / 2;
+        d = `M${f.x} ${f.y} L${f.x} ${my} L${t.x} ${my} L${t.x} ${t.y}`;
+      } else if (fside === 't' && tside === 'b') {
+        const my = (f.y + t.y) / 2;
+        d = `M${f.x} ${f.y} L${f.x} ${my} L${t.x} ${my} L${t.x} ${t.y}`;
+      } else {
+        d = `M${f.x} ${f.y} L${t.x} ${t.y}`;
+      }
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', STROKE_W);
+      path.setAttribute('marker-end', `url(#${marker})`);
+      svg.appendChild(path);
+
+      // Etiquetas 1 y *
+      const offsF = 10;
+      const offsT = 10;
+      let lf = { x: f.x, y: f.y };
+      let lt = { x: t.x, y: t.y };
+
+      if (fside === 'r')  { lf.x += offsF; }
+      if (fside === 'l')  { lf.x -= offsF; }
+      if (fside === 'b')  { lf.y += offsF; }
+      if (fside === 't')  { lf.y -= offsF; }
+      if (tside === 'l')  { lt.x -= offsT; }
+      if (tside === 'r')  { lt.x += offsT; }
+      if (tside === 't')  { lt.y -= offsT; }
+      if (tside === 'b')  { lt.y += offsT; }
+
+      function txt(x, y, s) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg','text');
+        el.setAttribute('x', x); el.setAttribute('y', y);
+        el.setAttribute('class', 'card-label');
+        el.setAttribute('text-anchor', 'middle');
+        el.setAttribute('dominant-baseline', 'central');
+        el.textContent = s;
+        svg.appendChild(el);
+      }
+
+      txt(lf.x, lf.y, '1');
+      txt(lt.x, lt.y, '*');
+    });
+  }
+
+  // Ejecuta después de renderizado
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', draw);
+  } else {
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>
